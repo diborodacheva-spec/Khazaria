@@ -31,6 +31,7 @@ export interface OrderForm {
   phone: string;
   address: string;
   comment: string;
+  promoCode?: string;
 }
 
 export interface ChatMessage {
@@ -48,6 +49,7 @@ export interface SiteConfig {
   };
   global: {
     logoText: string;
+    logoImage?: string; // URL or Base64
     phone: string;
     address: string;
     workHours: string;
@@ -64,5 +66,12 @@ export interface SiteConfig {
     missionTitle: string;
     missionText: string;
     historyText: string;
+    images: {
+      intro: string;
+      historyBg: string;
+      founder: string;
+      team: string;
+      kitchen: string;
+    }
   };
 }

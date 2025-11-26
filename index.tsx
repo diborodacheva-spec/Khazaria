@@ -12,7 +12,7 @@ let config = getConfig(); // Initial Sync Config (default)
 
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
-  // Load config from Supabase (Async)
+  // Load config from Server/DB (Async)
   const loadedConfig = await loadConfig();
   if (loadedConfig) {
       config = loadedConfig;
@@ -24,10 +24,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderInfo();
 
   // Page Specific Logic
-  if (path.includes('manage.html') || path.includes('admin.html')) {
+  if (path.includes('manage.html')) {
     initAdminPage();
   } else if (path.includes('about.html')) {
     setupParallax();
+    renderAboutPageImages();
     // Re-init icons for about page specifically
     // @ts-ignore
     if (window.lucide) window.lucide.createIcons();
@@ -63,8 +64,20 @@ function renderInfo() {
   const favicon = document.getElementById('dynamic-favicon');
   if(favicon) favicon.setAttribute('href', config.seo.favicon);
 
-  // Logo
-  setText('header-logo-text', config.global.logoText);
+  // Logo Logic (Image vs Text)
+  const logoImg = document.getElementById('header-logo-img') as HTMLImageElement;
+  const logoContainer = document.getElementById('header-logo-container');
+  const logoText = document.getElementById('header-logo-text');
+
+  if (config.global.logoImage && logoImg) {
+      logoImg.src = config.global.logoImage;
+      logoImg.classList.remove('hidden');
+      if(logoContainer) logoContainer.classList.add('hidden');
+  } else {
+      if(logoImg) logoImg.classList.add('hidden');
+      if(logoContainer) logoContainer.classList.remove('hidden');
+      if(logoText) logoText.textContent = config.global.logoText;
+  }
 
   // Contact Info
   setText('header-phone', config.global.phone);
@@ -95,12 +108,27 @@ function renderInfo() {
   if(phoneLink) phoneLink.href = `tel:${config.global.phone}`;
 }
 
+function renderAboutPageImages() {
+    if (!config.about.images) return;
+    
+    setSrc('about-intro-img', config.about.images.intro);
+    setSrc('history-parallax-img', config.about.images.historyBg);
+    setSrc('about-founder-img', config.about.images.founder);
+    setSrc('about-team-img', config.about.images.team);
+    setSrc('about-kitchen-img', config.about.images.kitchen);
+}
+
 function setText(id: string, text: string, asHtml: boolean = false) {
   const el = document.getElementById(id);
   if (el) {
     if(asHtml) el.innerHTML = text;
     else el.textContent = text;
   }
+}
+
+function setSrc(id: string, src: string) {
+    const el = document.getElementById(id) as HTMLImageElement;
+    if (el && src) el.src = src;
 }
 
 // --- Admin Page Logic ---
@@ -126,9 +154,14 @@ function initAdminPage() {
                   const targetInput = document.getElementById(targetId) as HTMLInputElement;
                   if (targetInput) {
                       targetInput.value = base64;
-                      // Update preview if it's the hero bg
+                      
+                      // Previews
                       if(targetId === 'admin-hero-bg') {
                           const preview = document.getElementById('admin-hero-preview') as HTMLImageElement;
+                          if(preview) preview.src = base64;
+                      }
+                      if(targetId === 'admin-logo-img') {
+                          const preview = document.getElementById('admin-logo-preview') as HTMLImageElement;
                           if(preview) preview.src = base64;
                       }
                   }
@@ -158,9 +191,10 @@ function initAdminPage() {
       reader.onload = async (ev) => {
           try {
               const importedConfig = JSON.parse(ev.target?.result as string);
-              await saveConfig(importedConfig);
-              alert('Настройки успешно импортированы! Страница будет перезагружена.');
-              window.location.reload();
+              // For import we just update local state, not DB until save is clicked
+              config = importedConfig;
+              fillAdminInputs();
+              alert('Конфиг загружен в форму. Введите пароль и нажмите "Сохранить в БД", чтобы применить.');
           } catch (err) {
               alert('Ошибка при чтении файла конфигурации.');
           }
@@ -190,6 +224,14 @@ function initAdminPage() {
   // Save Action
   save?.addEventListener('click', async () => {
     const btn = save as HTMLButtonElement;
+    const passwordInput = document.getElementById('admin-password') as HTMLInputElement;
+    const password = passwordInput.value;
+
+    if(!password) {
+        alert('Пожалуйста, введите пароль администратора.');
+        return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Сохранение...';
 
@@ -199,7 +241,10 @@ function initAdminPage() {
     newConfig.seo.title = (document.getElementById('admin-seo-title') as HTMLInputElement).value;
     newConfig.seo.description = (document.getElementById('admin-seo-desc') as HTMLTextAreaElement).value;
     newConfig.seo.favicon = (document.getElementById('admin-seo-fav') as HTMLInputElement).value;
+    
     newConfig.global.logoText = (document.getElementById('admin-logo-text') as HTMLInputElement).value;
+    newConfig.global.logoImage = (document.getElementById('admin-logo-img') as HTMLInputElement).value;
+    
     newConfig.global.phone = (document.getElementById('admin-phone') as HTMLInputElement).value;
     newConfig.global.workHours = (document.getElementById('admin-hours') as HTMLInputElement).value;
     newConfig.global.address = (document.getElementById('admin-address') as HTMLInputElement).value;
@@ -215,22 +260,37 @@ function initAdminPage() {
     newConfig.about.missionTitle = (document.getElementById('admin-about-m-title') as HTMLInputElement).value;
     newConfig.about.missionText = (document.getElementById('admin-about-m-text') as HTMLTextAreaElement).value;
     newConfig.about.historyText = (document.getElementById('admin-about-h-text') as HTMLTextAreaElement).value;
-
-    await saveConfig(newConfig);
     
-    // Show feedback
-    btn.textContent = 'Сохранено!';
-    setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = 'Сохранить';
-        // Reload to apply changes immediately visible on admin page preview elements if any
-    }, 1000);
+    // About Images
+    if(!newConfig.about.images) newConfig.about.images = { intro: '', historyBg: '', founder: '', team: '', kitchen: '' };
+    newConfig.about.images.intro = (document.getElementById('admin-about-img-intro') as HTMLInputElement).value;
+    newConfig.about.images.historyBg = (document.getElementById('admin-about-img-hist') as HTMLInputElement).value;
+    newConfig.about.images.founder = (document.getElementById('admin-about-img-founder') as HTMLInputElement).value;
+    newConfig.about.images.team = (document.getElementById('admin-about-img-team') as HTMLInputElement).value;
+    newConfig.about.images.kitchen = (document.getElementById('admin-about-img-kitchen') as HTMLInputElement).value;
+
+    const success = await saveConfig(newConfig, password);
+    
+    if(success) {
+        btn.textContent = 'Сохранено!';
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = 'Сохранить в БД';
+            window.location.reload(); 
+        }, 1000);
+    } else {
+        btn.textContent = 'Ошибка!';
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = 'Сохранить в БД';
+        }, 2000);
+    }
   });
 
   // Reset Action
   reset?.addEventListener('click', async () => {
-      if(confirm('Вы уверены? Все настройки вернутся к значениям по умолчанию.')) {
-          await resetConfig();
+      if(confirm('Вы уверены? Это действие необратимо и вернет сайт к заводским настройкам.')) {
+          resetConfig();
       }
   });
 }
@@ -239,7 +299,12 @@ function fillAdminInputs() {
     setInputValue('admin-seo-title', config.seo.title);
     setInputValue('admin-seo-desc', config.seo.description);
     setInputValue('admin-seo-fav', config.seo.favicon);
+    
     setInputValue('admin-logo-text', config.global.logoText);
+    setInputValue('admin-logo-img', config.global.logoImage || '');
+    const logoPreview = document.getElementById('admin-logo-preview') as HTMLImageElement;
+    if(logoPreview && config.global.logoImage) logoPreview.src = config.global.logoImage;
+
     setInputValue('admin-phone', config.global.phone);
     setInputValue('admin-hours', config.global.workHours);
     setInputValue('admin-address', config.global.address);
@@ -256,6 +321,14 @@ function fillAdminInputs() {
     setInputValue('admin-about-m-title', config.about.missionTitle);
     setInputValue('admin-about-m-text', config.about.missionText);
     setInputValue('admin-about-h-text', config.about.historyText);
+
+    if(config.about.images) {
+        setInputValue('admin-about-img-intro', config.about.images.intro);
+        setInputValue('admin-about-img-hist', config.about.images.historyBg);
+        setInputValue('admin-about-img-founder', config.about.images.founder);
+        setInputValue('admin-about-img-team', config.about.images.team);
+        setInputValue('admin-about-img-kitchen', config.about.images.kitchen);
+    }
 }
 
 function setInputValue(id: string, val: any) {
@@ -507,8 +580,18 @@ function updateCartUI() {
 }
 
 function openCart() {
-  document.getElementById('cart-modal')?.classList.remove('hidden');
+  const modal = document.getElementById('cart-modal');
+  const cartView = document.getElementById('cart-view');
+  const successView = document.getElementById('order-success-view');
+
+  if(modal && cartView && successView) {
+      modal.classList.remove('hidden');
+      cartView.classList.remove('hidden');
+      successView.classList.add('hidden');
+  }
   document.body.style.overflow = 'hidden';
+  // Ensure UI is up to date
+  updateCartUI();
 }
 
 function closeCart() {
@@ -775,17 +858,25 @@ function setupEventListeners() {
     document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' });
   });
 
+  document.getElementById('success-close-btn')?.addEventListener('click', closeCart);
+
   // Order Form
   document.getElementById('order-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const btn = document.getElementById('order-submit-btn') as HTMLButtonElement;
     if(btn) btn.textContent = 'Отправка...';
     
+    // Switch Views inside Modal
+    const cartView = document.getElementById('cart-view');
+    const successView = document.getElementById('order-success-view');
+
     setTimeout(() => {
-      document.getElementById('order-form')?.classList.add('hidden');
-      document.getElementById('order-success')?.classList.remove('hidden');
+      if(cartView && successView) {
+          cartView.classList.add('hidden');
+          successView.classList.remove('hidden');
+      }
       cart = [];
-      updateCartUI();
+      updateCartUI(); // Updates badge etc, logic inside updateCartUI won't affect hidden views adversely
       if(btn) btn.textContent = 'Оформить заказ';
     }, 1500);
   });

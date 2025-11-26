@@ -1,8 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { MENU_ITEMS, RESTAURANT_INFO } from '../constants';
 
-const API_KEY = process.env.API_KEY || '';
-
 // System instruction to give the AI context about the restaurant
 const SYSTEM_INSTRUCTION = `
 Ты - виртуальный помощник и эксперт-официант ресторана "${RESTAURANT_INFO.name}" в городе ${RESTAURANT_INFO.city}.
@@ -27,12 +25,9 @@ ${MENU_ITEMS.map(item => `- ${item.name} (${item.category}): ${item.description}
 `;
 
 export const sendMessageToGemini = async (history: {role: string, text: string}[], newMessage: string): Promise<string> => {
-  if (!API_KEY) {
-    return "Извините, сервис ИИ временно недоступен (API Key not found).";
-  }
-
   try {
-    const ai = new GoogleGenAI({ apiKey: API_KEY });
+    // The API key is injected by Vite's `define` config
+    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     
     // We recreate context each time for this simple implementation
     const chat = ai.chats.create({

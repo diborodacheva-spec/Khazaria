@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
   <head>
@@ -45,16 +46,11 @@
             </a>
         </div>
 
-        <div class="bg-blue-50 p-4 border border-blue-100 rounded-lg text-sm text-blue-800 flex items-start gap-3 mb-8">
-             <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+        <div class="bg-yellow-50 p-4 border border-yellow-100 rounded-lg text-sm text-yellow-800 flex items-start gap-3 mb-8">
+             <i data-lucide="database" class="w-5 h-5 shrink-0 mt-0.5"></i>
              <div>
-                 <p class="font-bold">Как обновить сайт?</p>
-                 <p class="mb-2">Изменения сохраняются в браузере. Чтобы применить их для всех посетителей:</p>
-                 <ol class="list-decimal pl-4 space-y-1">
-                     <li>Настройте сайт здесь.</li>
-                     <li>Нажмите <strong>"Экспорт конфига"</strong> внизу страницы.</li>
-                     <li>Отправьте скачанный файл разработчику для обновления.</li>
-                 </ol>
+                 <p class="font-bold">Режим работы с базой данных (Timeweb)</p>
+                 <p>Изменения сохраняются в MySQL на хостинге. Для сохранения потребуется ввести пароль администратора, указанный в файле <code>api/settings.php</code>.</p>
              </div>
         </div>
         
@@ -96,6 +92,20 @@
                  <div>
                     <h3 class="font-bold text-xl text-stone-900 mt-8 mb-4 pb-2 border-b border-stone-100">Основные данные</h3>
                     <div class="grid gap-4 md:grid-cols-2">
+                        <div class="col-span-2 md:col-span-2">
+                            <label class="block text-sm font-medium mb-1 text-stone-600">Логотип (Изображение)</label>
+                            <div class="flex gap-2 items-center">
+                                <div class="w-10 h-10 border border-stone-200 rounded flex items-center justify-center bg-stone-50 overflow-hidden">
+                                    <img id="admin-logo-preview" class="w-full h-full object-contain">
+                                </div>
+                                <input type="text" id="admin-logo-img" class="flex-1 px-4 py-2 border rounded-lg" placeholder="Ссылка на картинку">
+                                <label class="cursor-pointer bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm">
+                                     <i data-lucide="image-plus" class="w-4 h-4"></i>
+                                     <input type="file" class="hidden admin-file-upload" data-target="admin-logo-img" accept="image/*">
+                                </label>
+                            </div>
+                            <p class="text-xs text-stone-400 mt-1">Если указано изображение, текстовый логотип будет скрыт.</p>
+                        </div>
                         <div>
                             <label class="block text-sm font-medium mb-1 text-stone-600">Текст Логотипа</label>
                             <input type="text" id="admin-logo-text" class="w-full px-4 py-2 border rounded-lg">
@@ -177,27 +187,87 @@
                      <label class="block text-sm font-medium mb-1 text-stone-600">Текст истории</label>
                      <textarea id="admin-about-h-text" class="w-full px-4 py-2 border rounded-lg h-32"></textarea>
                    </div>
+                   
+                   <div class="pt-4 border-t border-stone-100">
+                      <h4 class="font-bold text-lg mb-4">Фотографии</h4>
+                      
+                      <!-- Intro Image -->
+                      <div class="mb-4">
+                          <label class="block text-sm font-medium mb-1 text-stone-600">1. Главное фото (Семья)</label>
+                          <div class="flex gap-2">
+                             <input type="text" id="admin-about-img-intro" class="flex-1 px-4 py-2 border rounded-lg text-sm">
+                             <label class="cursor-pointer bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg flex items-center justify-center transition-colors">
+                                 <i data-lucide="upload" class="w-4 h-4"></i>
+                                 <input type="file" class="hidden admin-file-upload" data-target="admin-about-img-intro" accept="image/*">
+                             </label>
+                          </div>
+                      </div>
+
+                      <!-- History BG -->
+                      <div class="mb-4">
+                          <label class="block text-sm font-medium mb-1 text-stone-600">2. Фон истории (Параллакс)</label>
+                          <div class="flex gap-2">
+                             <input type="text" id="admin-about-img-hist" class="flex-1 px-4 py-2 border rounded-lg text-sm">
+                             <label class="cursor-pointer bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg flex items-center justify-center transition-colors">
+                                 <i data-lucide="upload" class="w-4 h-4"></i>
+                                 <input type="file" class="hidden admin-file-upload" data-target="admin-about-img-hist" accept="image/*">
+                             </label>
+                          </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                          <!-- Founder -->
+                          <div>
+                              <label class="block text-sm font-medium mb-1 text-stone-600">3. Основатель</label>
+                              <div class="flex gap-2">
+                                 <input type="text" id="admin-about-img-founder" class="flex-1 px-4 py-2 border rounded-lg text-sm">
+                                 <label class="cursor-pointer bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg flex items-center justify-center transition-colors">
+                                     <i data-lucide="upload" class="w-4 h-4"></i>
+                                     <input type="file" class="hidden admin-file-upload" data-target="admin-about-img-founder" accept="image/*">
+                                 </label>
+                              </div>
+                          </div>
+                          <!-- Team -->
+                          <div>
+                              <label class="block text-sm font-medium mb-1 text-stone-600">4. Команда</label>
+                              <div class="flex gap-2">
+                                 <input type="text" id="admin-about-img-team" class="flex-1 px-4 py-2 border rounded-lg text-sm">
+                                 <label class="cursor-pointer bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg flex items-center justify-center transition-colors">
+                                     <i data-lucide="upload" class="w-4 h-4"></i>
+                                     <input type="file" class="hidden admin-file-upload" data-target="admin-about-img-team" accept="image/*">
+                                 </label>
+                              </div>
+                          </div>
+                      </div>
+
+                      <!-- Kitchen -->
+                      <div class="mt-4">
+                          <label class="block text-sm font-medium mb-1 text-stone-600">5. Кухня (Процесс)</label>
+                          <div class="flex gap-2">
+                             <input type="text" id="admin-about-img-kitchen" class="flex-1 px-4 py-2 border rounded-lg text-sm">
+                             <label class="cursor-pointer bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-lg flex items-center justify-center transition-colors">
+                                 <i data-lucide="upload" class="w-4 h-4"></i>
+                                 <input type="file" class="hidden admin-file-upload" data-target="admin-about-img-kitchen" accept="image/*">
+                             </label>
+                          </div>
+                      </div>
+                   </div>
                  </div>
               </div>
             </div>
     
             <!-- Footer Actions -->
             <div class="p-6 md:p-8 border-t border-stone-200 bg-stone-50 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div class="flex gap-2 w-full sm:w-auto">
-                    <button id="admin-export" class="flex-1 sm:flex-none text-stone-600 bg-white border border-stone-200 hover:border-stone-400 hover:text-stone-900 font-medium flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg transition-all shadow-sm">
-                        <i data-lucide="download" class="w-4 h-4"></i> Экспорт конфига
-                    </button>
-                    <label class="flex-1 sm:flex-none cursor-pointer text-stone-600 bg-white border border-stone-200 hover:border-stone-400 hover:text-stone-900 font-medium flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg transition-all shadow-sm">
-                        <i data-lucide="upload" class="w-4 h-4"></i> Импорт
-                        <input type="file" id="admin-import" class="hidden" accept=".json">
-                    </label>
+                <div class="w-full sm:w-auto flex-1 mr-4">
+                    <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Пароль администратора</label>
+                    <input type="password" id="admin-password" placeholder="Пароль из файла settings.php" class="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:ring-2 focus:ring-brand-500 bg-white">
                 </div>
                 
-                <div class="flex gap-4 w-full sm:w-auto items-center">
+                <div class="flex gap-4 w-full sm:w-auto items-center mt-6 sm:mt-0">
                     <button id="admin-reset" class="text-red-600 hover:text-red-800 text-sm font-bold hover:underline">Сброс настроек</button>
                     <button id="admin-save" class="flex-1 sm:flex-none bg-brand-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-brand-700 transition-colors shadow-lg flex justify-center items-center gap-2">
                         <i data-lucide="save" class="w-5 h-5"></i>
-                        Сохранить
+                        Сохранить в БД
                     </button>
                 </div>
             </div>

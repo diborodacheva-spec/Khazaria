@@ -2,7 +2,7 @@
 import { SiteConfig } from './types';
 import { RESTAURANT_INFO } from './constants';
 
-const STORAGE_KEY = 'khazaria_site_config';
+const API_URL = '/api/settings.php'; // Путь к PHP файлу на хостинге
 
 const DEFAULT_CONFIG: SiteConfig = {
   seo: {
@@ -12,6 +12,7 @@ const DEFAULT_CONFIG: SiteConfig = {
   },
   global: {
     logoText: 'ХАЗАРИЯ',
+    logoImage: '', 
     phone: RESTAURANT_INFO.phone,
     address: `${RESTAURANT_INFO.city}, ${RESTAURANT_INFO.address}`,
     workHours: RESTAURANT_INFO.workHours,
@@ -27,36 +28,92 @@ const DEFAULT_CONFIG: SiteConfig = {
   about: {
     missionTitle: 'Доставка еды «Хазария»',
     missionText: '«Хазария» – это честная, быстрая и домашняя доставка еды в Саранске. Для нас каждая доставка – больше, чем просто еда; это частичка домашнего уюта.',
-    historyText: 'Название «Хазария» выбрано не случайно. Мы вдохновились идеей Хазарии как символа гостеприимства и объединения культур.'
+    historyText: 'Название «Хазария» выбрано не случайно. Мы вдохновились идеей Хазарии как символа гостеприимства и объединения культур.',
+    images: {
+      intro: 'https://picsum.photos/seed/family_haza/800/600',
+      historyBg: 'https://picsum.photos/seed/history_haza/800/800',
+      founder: 'https://picsum.photos/seed/founder_haza/400/500',
+      team: 'https://picsum.photos/seed/chef_team_haza/400/500',
+      kitchen: 'https://picsum.photos/seed/grill_haza/800/600'
+    }
   }
 };
 
+// Временное хранилище для текущей сессии (если API недоступен)
+let cachedConfig: SiteConfig | null = null;
+
 export function getConfig(): SiteConfig {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      // Merge with default to ensure new keys exist if schema changes
-      return { ...DEFAULT_CONFIG, ...parsed };
-    } catch (e) {
-      console.error('Failed to parse config', e);
-      return DEFAULT_CONFIG;
-    }
-  }
-  return DEFAULT_CONFIG;
+  return cachedConfig || DEFAULT_CONFIG;
 }
 
-export function saveConfig(config: SiteConfig) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  // Dispatch event so other components can react
+export async function loadConfig(): Promise<SiteConfig> {
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error('Network response was not ok');
+    
+    const data = await response.json();
+    
+    // Проверяем, пустой ли ответ (первый запуск)
+    if (Object.keys(data).length === 0) {
+        cachedConfig = DEFAULT_CONFIG;
+        return DEFAULT_CONFIG;
+    }
+
+    // Мержим с дефолтным конфигом, чтобы старые структуры не ломались
+    const merged = { ...DEFAULT_CONFIG, ...data };
+    
+    // Deep merge specific objects if needed
+    if (data.about && !data.about.images) {
+        merged.about.images = DEFAULT_CONFIG.about.images;
+    }
+
+    cachedConfig = merged;
+    return merged;
+  } catch (error) {
+    console.warn('Не удалось загрузить конфиг с сервера (возможно, вы на локальном хосте без PHP). Используем дефолтный.', error);
+    cachedConfig = DEFAULT_CONFIG;
+    return DEFAULT_CONFIG;
+  }
+}
+
+export async function saveConfig(config: SiteConfig, password?: string): Promise<boolean> {
+  // Обновляем локальный кэш сразу для отзывчивости
+  cachedConfig = config;
   window.dispatchEvent(new Event('configUpdated'));
+
+  try {
+    const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            password: password, // Пароль для защиты от посторонних
+            config: config
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert('Ошибка сохранения: ' + (result.error || 'Неизвестная ошибка'));
+        return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Ошибка сохранения:', error);
+    alert('Ошибка соединения с сервером. Проверьте api/settings.php');
+    return false;
+  }
 }
 
 export function resetConfig() {
-  localStorage.removeItem(STORAGE_KEY);
-  window.location.reload();
-}
-
-export async function loadConfig(): Promise<SiteConfig | null> {
-  return getConfig();
+    // Для сброса просто сохраняем дефолтный конфиг
+    const password = prompt("Введите пароль администратора для сброса:");
+    if(password) {
+        saveConfig(DEFAULT_CONFIG, password).then(() => {
+            window.location.reload();
+        });
+    }
 }

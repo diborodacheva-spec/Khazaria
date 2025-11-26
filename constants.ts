@@ -17,9 +17,28 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'm1',
     name: 'Шашлык из свиной шейки',
     description: 'Нежное мясо с дымком. В комплекте: лаваш, маринованный лук, фирменный соус.',
-    price: 450,
+    price: 600,
     weight: '300 г',
     image: 'https://picsum.photos/seed/pork_neck/600/400',
+    category: Category.MAIN,
+    popular: true
+  },
+  {
+    id: 'm9',
+    name: 'Шашлык из говяжьей мякоти',
+    description: 'Сочная говядина, приготовленная на углях. В комплекте: лаваш, лук, соус.',
+    price: 1000,
+    weight: '250 г',
+    image: 'https://picsum.photos/seed/beef_bbq/600/400',
+    category: Category.MAIN
+  },
+  {
+    id: 'm11',
+    name: 'Хазария',
+    description: 'Фирменное мясное блюдо на мангале. Сочный выбор для гурманов.',
+    price: 900,
+    weight: '400 г',
+    image: 'https://picsum.photos/seed/haza_main/600/400',
     category: Category.MAIN,
     popular: true
   },
@@ -54,7 +73,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'm5',
     name: 'Свиные ребрышки',
     description: 'На пряных травах и из разных специй. В комплекте: лаваш, маринованный лук, фирменный соус.',
-    price: 420,
+    price: 500,
     weight: '350 г',
     image: 'https://picsum.photos/seed/ribs/600/400',
     category: Category.MAIN
@@ -81,29 +100,27 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'm8',
     name: 'Люля-кебаб свинина-говядина',
     description: 'Классический микс фарша. В комплекте: лаваш, маринованный лук, фирменный соус.',
-    price: 340,
+    price: 360,
     weight: '200 г',
     image: 'https://picsum.photos/seed/lula_mix/600/400',
-    category: Category.MAIN,
-    popular: true
+    category: Category.MAIN
   },
 
   // --- АССОРТИ ---
   {
     id: 'a1',
-    name: 'Фирменная "Хазария"',
+    name: 'Фирменная "Хазария" (Сет)',
     description: 'Большое плато лучших мясных деликатесов для большой компании. Шашлыки, люля, овощи.',
     price: 3500,
     weight: '2000 г',
     image: 'https://picsum.photos/seed/assorti_haza/600/400',
-    category: Category.ASSORTED,
-    popular: true
+    category: Category.ASSORTED
   },
   {
     id: 'a2',
     name: 'Ассорти 1 кг',
     description: 'Микс разных видов шашлыка и люля общим весом 1 кг. Идеально для компании из 3-4 человек.',
-    price: 1800,
+    price: 1600,
     weight: '1000 г',
     image: 'https://picsum.photos/seed/assorti_1kg/600/400',
     category: Category.ASSORTED
@@ -112,7 +129,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'a3',
     name: 'Ассорти "На двоих"',
     description: 'Романтический ужин или сытный обед. Два вида мяса, гарнир и соусы.',
-    price: 1200,
+    price: 1400,
     weight: '700 г',
     image: 'https://picsum.photos/seed/assorti_2/600/400',
     category: Category.ASSORTED
@@ -121,8 +138,8 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'a4',
     name: 'Ассорти "На одного"',
     description: 'Сет для очень голодного человека. Шашлык, картофель и салат.',
-    price: 650,
-    weight: '450 г',
+    price: 750,
+    weight: '400 г',
     image: 'https://picsum.photos/seed/assorti_1/600/400',
     category: Category.ASSORTED
   },
@@ -138,12 +155,21 @@ export const MENU_ITEMS: MenuItem[] = [
     category: Category.GRILL_VEG
   },
   {
-    id: 'g2',
-    name: 'Шампиньоны в маринаде',
-    description: 'Сочные грибочки на мангале. Абсолютный хит продаж!',
-    price: 290,
+    id: 'g4',
+    name: 'Грибы на углях',
+    description: 'Сочные шампиньоны, приготовленные на мангале со специями.',
+    price: 350,
     weight: '200 г',
-    image: 'https://picsum.photos/seed/mushrooms/600/400',
+    image: 'https://picsum.photos/seed/mushrooms_coal/600/400',
+    category: Category.GRILL_VEG
+  },
+  {
+    id: 'g2',
+    name: 'Шампиньоны с беконом',
+    description: 'Сочные грибочки, обернутые в бекон, приготовленные на мангале.',
+    price: 450,
+    weight: '200 г',
+    image: 'https://picsum.photos/seed/mushrooms_bacon/600/400',
     category: Category.GRILL_VEG,
     popular: true
   },
@@ -151,7 +177,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'g3',
     name: 'Питяки',
     description: 'Картошка в маринаде прожаренная на открытом огне, как в деревне.',
-    price: 250,
+    price: 190,
     weight: '250 г',
     image: 'https://picsum.photos/seed/potatoes_grill/600/400',
     category: Category.GRILL_VEG,
@@ -163,31 +189,69 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'f1',
     name: 'Картофель фри',
     description: 'Золотистая соломка. Сырный соус в подарок!',
-    price: 150,
+    price: 140,
     weight: '150 г',
     image: 'https://picsum.photos/seed/fries/600/400',
     category: Category.FRIES
   },
   {
     id: 'f2',
-    name: 'Наггетсы хрустящие',
+    name: 'Наггетсы хрустящие (6 шт)',
     description: 'Нежное куриное филе в панировке. Сырный соус в подарок!',
-    price: 220,
+    price: 150,
     weight: '6 шт',
     image: 'https://picsum.photos/seed/nuggets/600/400',
+    category: Category.FRIES
+  },
+  {
+    id: 'f4',
+    name: 'Наггетсы (4 шт)',
+    description: 'Небольшая порция хрустящих наггетсов.',
+    price: 100,
+    weight: '4 шт',
+    image: 'https://picsum.photos/seed/nuggets_small/600/400',
     category: Category.FRIES
   },
   {
     id: 'f3',
     name: 'Стрипсы',
     description: 'Куриные полоски в острой панировке. Сырный соус в подарок!',
-    price: 240,
+    price: 170,
     weight: '3 шт',
     image: 'https://picsum.photos/seed/strips/600/400',
     category: Category.FRIES
   },
 
   // --- ЗАКУСКИ ---
+  {
+    id: 's6',
+    name: 'Пицца Пепперони',
+    description: 'Классическая пицца с пикантной колбаской пепперони и сыром.',
+    price: 620,
+    weight: '450 г',
+    image: 'https://picsum.photos/seed/pizza_pepperoni/600/400',
+    category: Category.MAIN,
+    popular: true
+  },
+  {
+    id: 's5',
+    name: 'Хачапури по-аджарски',
+    description: 'Знаменитая лодочка с сыром сулугуни и яйцом.',
+    price: 520,
+    weight: '350 г',
+    image: 'https://picsum.photos/seed/khachapuri/600/400',
+    category: Category.SNACKS,
+    popular: true
+  },
+  {
+    id: 's7',
+    name: 'Овощная нарезка',
+    description: 'Свежие огурцы, помидоры, зелень. Идеальное дополнение к мясу.',
+    price: 300,
+    weight: '250 г',
+    image: 'https://picsum.photos/seed/veg_cut/600/400',
+    category: Category.SNACKS
+  },
   {
     id: 's1',
     name: 'Сэндвич',
@@ -208,9 +272,9 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 's3',
-    name: 'Шаурма',
+    name: 'Шаурма классическая',
     description: 'Сочная курица, овощи и фирменный соус в хрустящем лаваше.',
-    price: 220,
+    price: 260,
     weight: '350 г',
     image: 'https://picsum.photos/seed/shawarma/600/400',
     category: Category.SNACKS,
@@ -220,7 +284,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 's4',
     name: 'Шаурма в кляре',
     description: 'Наша новинка! Классическая шаурма, обжаренная в хрустящем кляре.',
-    price: 260,
+    price: 320,
     weight: '400 г',
     image: 'https://picsum.photos/seed/shawarma_fried/600/400',
     category: Category.SNACKS,
@@ -231,9 +295,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'd1',
     name: 'Coca-Cola',
-    description: 'Классическая газировка.',
-    price: 120,
-    weight: '0.5 л',
+    description: 'Классическая газировка в стекле.',
+    price: 130,
+    weight: '0.33 л',
     image: 'https://picsum.photos/seed/cola/600/400',
     category: Category.DRINKS
   },

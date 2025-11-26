@@ -9,10 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@google/genai": "^0.1.0",
+    "@google/genai": "*",
     "lucide": "^0.451.0"
   },
   "devDependencies": {
+    "@types/node": "^20.11.24",
     "typescript": "^5.2.2",
     "vite": "^5.2.0"
   }

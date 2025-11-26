@@ -61,8 +61,14 @@
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
         <div class="container mx-auto px-4 py-4 flex justify-between items-center">
             <a href="#" class="flex items-center gap-2 text-2xl font-serif font-bold text-brand-700 tracking-tight">
-                <i data-lucide="flame" class="w-8 h-8 text-brand-600 fill-brand-600"></i>
-                <span id="header-logo-text">ХАЗАРИЯ</span>
+                <!-- Image Logo (Hidden by default) -->
+                <img id="header-logo-img" src="" alt="Логотип" class="h-10 w-auto object-contain hidden" />
+                
+                <!-- Text Logo -->
+                <div id="header-logo-container" class="flex items-center gap-2">
+                    <i data-lucide="flame" class="w-8 h-8 text-brand-600 fill-brand-600"></i>
+                    <span id="header-logo-text">ХАЗАРИЯ</span>
+                </div>
             </a>
 
             <!-- Desktop Nav -->
@@ -666,7 +672,7 @@
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4 mb-8">
                         <a href="#menu" class="px-10 py-5 bg-brand-600 text-white text-lg font-bold rounded-full hover:bg-brand-700 transition-all transform hover:scale-105 shadow-xl shadow-brand-500/30 flex justify-center items-center gap-2 w-full sm:w-auto">
-                            Заказать на сайте <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            Заказать сейчас <i data-lucide="chevron-right" class="w-5 h-5"></i>
                         </a>
                     </div>
                     
@@ -811,45 +817,57 @@
                 </button>
             </div>
 
-            <!-- Cart Items -->
-            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
-                <!-- Filled via JS -->
-            </div>
-
-            <!-- Empty State -->
-            <div id="cart-empty" class="hidden h-full flex flex-col items-center justify-center text-stone-400">
-                <i data-lucide="shopping-bag" class="w-16 h-16 mb-4 opacity-20"></i>
-                <p>Корзина пуста</p>
-                <button id="cart-to-menu" class="mt-4 text-brand-600 font-medium hover:underline">
-                    Перейти к меню
-                </button>
-            </div>
-
-            <!-- Cart Footer -->
-            <div id="cart-footer" class="p-6 border-t border-stone-100 bg-stone-50">
-                <!-- NEW SUMMARY CONTAINER -->
-                <div id="cart-summary" class="mb-4 border-b border-stone-200 pb-4 space-y-2"></div>
-
-                <div class="flex justify-between items-center mb-6">
-                    <span class="text-stone-500">Итого:</span>
-                    <span class="text-2xl font-bold text-stone-900" id="cart-total">0 ₽</span>
+            <!-- View 1: Cart Content -->
+            <div id="cart-view" class="flex flex-col flex-1 overflow-hidden h-full">
+                <!-- Cart Items -->
+                <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
+                    <!-- Filled via JS -->
                 </div>
 
-                <!-- Order Form -->
-                <form id="order-form" class="space-y-4">
-                    <input required type="text" id="order-name" placeholder="Ваше имя" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
-                    <input required type="tel" id="order-phone" placeholder="Телефон" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
-                    <input required type="text" id="order-address" placeholder="Адрес доставки" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
-                    <button type="submit" id="order-submit-btn" class="w-full bg-brand-600 text-white font-bold py-3 rounded-lg hover:bg-brand-700 transition-colors flex justify-center items-center gap-2">
-                        Оформить заказ <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                <!-- Empty State -->
+                <div id="cart-empty" class="hidden flex-1 flex flex-col items-center justify-center text-stone-400">
+                    <i data-lucide="shopping-bag" class="w-16 h-16 mb-4 opacity-20"></i>
+                    <p>Корзина пуста</p>
+                    <button id="cart-to-menu" class="mt-4 text-brand-600 font-medium hover:underline">
+                        Перейти к меню
                     </button>
-                </form>
-                
-                <!-- Success Message -->
-                <div id="order-success" class="hidden bg-green-100 border border-green-200 text-green-800 p-4 rounded-lg text-center">
-                    <p class="font-bold">Заказ принят!</p>
-                    <p class="text-sm">Менеджер свяжется с вами в течение 5 минут.</p>
                 </div>
+
+                <!-- Cart Footer -->
+                <div id="cart-footer" class="p-6 border-t border-stone-100 bg-stone-50">
+                    <!-- Summary -->
+                    <div id="cart-summary" class="mb-4 border-b border-stone-200 pb-4 space-y-2"></div>
+
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-stone-500">Итого:</span>
+                        <span class="text-2xl font-bold text-stone-900" id="cart-total">0 ₽</span>
+                    </div>
+
+                    <!-- Order Form -->
+                    <form id="order-form" class="space-y-4">
+                        <input required type="text" id="order-name" placeholder="Ваше имя" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                        <input required type="tel" id="order-phone" placeholder="Телефон" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                        <input required type="text" id="order-address" placeholder="Адрес доставки" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                        <!-- Promo Code Input -->
+                        <input type="text" id="order-promo" placeholder="Промокод (если есть)" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none border-dashed"/>
+                        
+                        <button type="submit" id="order-submit-btn" class="w-full bg-brand-600 text-white font-bold py-3 rounded-lg hover:bg-brand-700 transition-colors flex justify-center items-center gap-2">
+                            Оформить заказ <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View 2: Success Message (Initially Hidden) -->
+            <div id="order-success-view" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center h-full">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6 text-green-600 animate-bounce">
+                    <i data-lucide="check" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-stone-900 mb-2">Заказ принят!</h3>
+                <p class="text-stone-600 mb-8">Менеджер свяжется с вами в течение 5 минут для подтверждения.</p>
+                <button id="success-close-btn" class="bg-stone-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-stone-800 transition-colors">
+                    Отлично
+                </button>
             </div>
         </div>
     </div>
