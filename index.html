@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth" style="scroll-padding-top: 100px;">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" id="dynamic-favicon"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ресторан Хазария" id="dynamic-meta-desc">
+    <title id="dynamic-title">Ресторан Хазария | Быстрая доставка в Саранске</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#fff7ed',
+                100: '#ffedd5',
+                200: '#fed7aa',
+                300: '#fdba74',
+                400: '#fb923c',
+                500: '#f97316',
+                600: '#ea580c',
+                700: '#c2410c',
+                800: '#9a3412',
+                900: '#7c2d12',
+              }
+            },
+            fontFamily: {
+              sans: ['Helvetica Neue', 'Arial', 'sans-serif'],
+              serif: ['Georgia', 'serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "url": "https://aistudiocdn.com/url@^0.11.4",
+    "path": "https://aistudiocdn.com/path@^0.12.7"
+  }
+}
+</script>
+    <script type="module" src="/index.tsx"></script>
+    <style>
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased relative">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center gap-2 text-2xl font-serif font-bold text-brand-700 tracking-tight">
+                <i data-lucide="flame" class="w-8 h-8 text-brand-600 fill-brand-600"></i>
+                <span id="header-logo-text">ХАЗАРИЯ</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-6 font-medium text-stone-600">
+                <a href="#menu" class="hover:text-brand-600 transition-colors">Меню</a>
+                <a href="#promotions" class="hover:text-brand-600 transition-colors">Акции</a>
+                <a href="#delivery" class="hover:text-brand-600 transition-colors">Доставка</a>
+                <a href="#reviews" class="hover:text-brand-600 transition-colors">Отзывы</a>
+                <a href="about.html" class="hover:text-brand-600 transition-colors">О нас</a>
+                <a href="#contacts" class="hover:text-brand-600 transition-colors">Контакты</a>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex flex-col items-end text-sm">
+                    <span class="font-bold text-stone-900" id="header-phone">...</span>
+                    <span class="text-stone-500 text-xs" id="header-hours">...</span>
+                </div>
+
+                <button id="cart-btn" class="relative p-2 text-stone-700 hover:text-brand-600 transition-colors">
+                    <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-[700px] flex flex-col justify-center items-center overflow-hidden">
+        <div class="absolute inset-0 bg-stone-900">
+            <!-- Dynamic BG -->
+            <img id="hero-bg-img" src="https://picsum.photos/seed/meat_grill/1920/1080" alt="Домашняя кухня" class="w-full h-full object-cover opacity-50" />
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/40 to-black/30"></div>
+        </div>
+        
+        <div class="relative z-10 container mx-auto px-4 pt-20 pb-16 flex flex-col items-center text-center">
+            
+            <h1 id="hero-title" class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-2xl max-w-5xl">
+                Домашняя еда в Саранске — <br class="hidden md:block"/>
+                <span class="text-brand-400">к вашему столу за <span id="hero-delivery-time">45 мин</span></span>
+            </h1>
+            
+            <p id="hero-subtitle" class="text-xl md:text-2xl text-stone-100 mb-10 max-w-2xl font-medium drop-shadow-md">
+                Большие порции, как дома, по честной цене.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-4 mb-16">
+                <a href="#menu" class="px-12 py-5 bg-brand-600 text-white text-lg font-bold rounded-full hover:bg-brand-500 transition-all transform hover:scale-105 shadow-[0_0_30px_rgba(234,88,12,0.5)] flex items-center gap-2 group">
+                    Заказать сейчас <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+
+            <!-- Motivator -->
+            <div class="mb-12 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-100 text-sm font-bold shadow-lg">
+                <i data-lucide="gift" class="w-5 h-5 text-brand-400"></i>
+                <span>Бесплатная доставка при заказе от <span id="hero-min-order">...</span>₽</span>
+            </div>
+
+            <!-- Hero USPs (Short) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-5xl">
+                <div class="bg-stone-950/40 backdrop-blur-sm border border-white/10 p-4 rounded-xl flex flex-col items-center justify-center text-center hover:bg-stone-900/60 transition-colors">
+                    <i data-lucide="timer" class="w-8 h-8 text-brand-400 mb-2"></i>
+                    <span class="text-white font-bold leading-tight">Доставка<br>45 мин</span>
+                </div>
+                <div class="bg-stone-950/40 backdrop-blur-sm border border-white/10 p-4 rounded-xl flex flex-col items-center justify-center text-center hover:bg-stone-900/60 transition-colors">
+                    <i data-lucide="chef-hat" class="w-8 h-8 text-brand-400 mb-2"></i>
+                    <span class="text-white font-bold leading-tight">Домашний<br>вкус</span>
+                </div>
+                <div class="bg-stone-950/40 backdrop-blur-sm border border-white/10 p-4 rounded-xl flex flex-col items-center justify-center text-center hover:bg-stone-900/60 transition-colors">
+                    <i data-lucide="scale" class="w-8 h-8 text-brand-400 mb-2"></i>
+                    <span class="text-white font-bold leading-tight">Честные<br>порции</span>
+                </div>
+                <div class="bg-stone-950/40 backdrop-blur-sm border border-white/10 p-4 rounded-xl flex flex-col items-center justify-center text-center hover:bg-stone-900/60 transition-colors">
+                    <i data-lucide="badge-ruble" class="w-8 h-8 text-brand-400 mb-2"></i>
+                    <span class="text-white font-bold leading-tight">Низкие<br>цены</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADVANTAGES SECTION -->
+    <section id="advantages" class="py-20 bg-stone-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-stone-900 mb-6">Почему выбирают «Хазарию»?</h2>
+                <p class="text-stone-500 text-lg max-w-2xl mx-auto">Пять причин, почему наши клиенты возвращаются к нам снова и снова.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                 <!-- 1. Home Cooking -->
+                 <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="soup" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Домашняя кухня</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Блюда готовятся по домашним рецептам – как дома, с душой. Это обеспечивает стабильный вкус и ощущение уюта.
+                    </p>
+                 </div>
+
+                 <!-- 2. Honest Portions -->
+                 <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="scale" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Честные большие порции</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Вы получаете ровно столько, сколько заявлено. Никаких недовесов — если 300г шашлыка, значит 300г чистого мяса.
+                    </p>
+                 </div>
+
+                 <!-- 3. Honest Prices -->
+                 <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="wallet" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Честные цены</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Доступная стоимость без скрытых наценок. Цены сопоставимы с домашней готовкой, а акции делают предложения ещё выгоднее.
+                    </p>
+                 </div>
+
+                 <!-- 4. Fast Delivery -->
+                 <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="rocket" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Быстрая доставка</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Среднее время доставки 45 минут по любому району Саранска. Собственная курьерская служба и оптимизированные маршруты.
+                    </p>
+                 </div>
+
+                 <!-- 5. Convenient Site -->
+                 <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group md:col-span-2 lg:col-span-2">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="smartphone" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Удобный заказ</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Заказать можно за пару минут — очень удобная форма. Наш менеджер перезвонит вам еще быстрее. Оплата при получении.
+                    </p>
+                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GUARANTEES SECTION -->
+    <section id="guarantees" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-stone-900 mb-6">Мы гарантируем</h2>
+                <p class="text-stone-500 text-lg max-w-2xl mx-auto">Пять железных правил, которые мы соблюдаем в каждом заказе.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-8">
+                <!-- 1. Hot Food -->
+                <div class="w-full md:w-[calc(50%-1rem)] lg:w-[calc(30%-1rem)] bg-stone-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow border border-stone-100 flex flex-col items-center text-center group">
+                    <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mb-6 group-hover:bg-red-500 transition-colors duration-300">
+                        <i data-lucide="flame" class="w-8 h-8 text-red-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Всегда горячая еда</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Используем профессиональные термосумки. Еда приедет горячей. Если остынет — вернем деньги.
+                    </p>
+                </div>
+
+                <!-- 2. Exact Portions -->
+                <div class="w-full md:w-[calc(50%-1rem)] lg:w-[calc(30%-1rem)] bg-stone-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow border border-stone-100 flex flex-col items-center text-center group">
+                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mb-6 group-hover:bg-blue-500 transition-colors duration-300">
+                        <i data-lucide="scale" class="w-8 h-8 text-blue-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Честные порции</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Вес блюд строго соответствует заявленному. Мы не экономим на ингредиентах и не обманываем гостей.
+                    </p>
+                </div>
+
+                <!-- 3. Fast Delivery -->
+                <div class="w-full md:w-[calc(50%-1rem)] lg:w-[calc(30%-1rem)] bg-stone-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow border border-stone-100 flex flex-col items-center text-center group">
+                    <div class="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center mb-6 group-hover:bg-brand-600 transition-colors duration-300">
+                        <i data-lucide="timer" class="w-8 h-8 text-brand-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Доставка до <span id="guarantees-time">45 мин</span></h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Ценим ваше время. Если опоздаем, подарим скидку 20% или вкусный бонус к следующему заказу.
+                    </p>
+                </div>
+
+                 <!-- 4. Fresh Products -->
+                <div class="w-full md:w-[calc(50%-1rem)] lg:w-[calc(30%-1rem)] bg-stone-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow border border-stone-100 flex flex-col items-center text-center group">
+                    <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-6 group-hover:bg-green-500 transition-colors duration-300">
+                        <i data-lucide="leaf" class="w-8 h-8 text-green-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Свежие продукты</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Закупаем фермерские продукты ежедневно. Никаких полуфабрикатов — готовим только из свежего "из-под ножа".
+                    </p>
+                </div>
+
+                 <!-- 5. Safety -->
+                <div class="w-full md:w-[calc(50%-1rem)] lg:w-[calc(30%-1rem)] bg-stone-50 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-shadow border border-stone-100 flex flex-col items-center text-center group">
+                    <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mb-6 group-hover:bg-purple-500 transition-colors duration-300">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-purple-500 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3">Безопасность</h3>
+                    <p class="text-stone-600 leading-relaxed">
+                        Соблюдаем строгие санитарные нормы. Повара в перчатках, регулярный контроль качества и чистоты кухни.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MENU SECTION -->
+    <section id="menu" class="py-24 container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-6">Наше Меню</h2>
+            <p class="text-stone-500 text-lg max-w-2xl mx-auto">
+                Выберите любимые блюда, приготовленные по домашним рецептам. Стабильно вкусные, большие порции — как для своих.
+            </p>
+        </div>
+
+        <!-- Categories Container -->
+        <div id="categories-container" class="flex flex-wrap justify-center gap-3 mb-16">
+            <!-- Filled via JS -->
+        </div>
+
+        <!-- Items Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+            <!-- Filled via JS -->
+        </div>
+    </section>
+
+    <!-- ABOUT TEASER SECTION -->
+    <section id="about" class="bg-stone-50 overflow-hidden py-24 border-y border-stone-100">
+         <div class="container mx-auto px-4">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2 space-y-8">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold text-stone-900">Как мы готовим</h2>
+                    <p class="text-lg text-stone-600 leading-relaxed">
+                        Для нас каждая доставка – это частичка домашнего уюта. Мы не используем полуфабрикаты, жарим шашлык на настоящем угольном мангале и лично отбираем продукты у местных фермеров.
+                    </p>
+                    
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-red-600">
+                            <i data-lucide="flame" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold text-stone-900 mb-2">Настоящий мангал</h4>
+                            <p class="text-stone-600">Дымный аромат кавказского пикника, который невозможно подделать.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 text-green-600">
+                            <i data-lucide="carrot" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold text-stone-900 mb-2">Из-под ножа</h4>
+                            <p class="text-stone-600">Готовим только после вашего звонка. Никакого разогрева.</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-6">
+                        <a href="about.html" class="inline-flex items-center gap-2 text-brand-600 font-bold text-lg hover:text-brand-700 hover:underline">
+                            Узнать нашу историю и ценности <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:w-1/2">
+                     <img src="https://picsum.photos/seed/grill_haza/800/600" alt="Процесс жарки" class="rounded-3xl shadow-2xl w-full h-[400px] object-cover" />
+                </div>
+            </div>
+         </div>
+    </section>
+
+    <!-- DELIVERY & PACKAGING SECTION -->
+    <section id="delivery" class="py-24 bg-white relative">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col-reverse lg:flex-row items-center gap-16">
+                <!-- Text Content -->
+                <div class="lg:w-1/2 space-y-8">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold text-stone-900 leading-tight">
+                        Молниеносная доставка <br> <span class="text-brand-600">по Саранску</span>
+                    </h2>
+                    <p class="text-lg text-stone-500 leading-relaxed">
+                        Мы привезем горячий ужин в любую точку города: от Центра до Химмаша и Светотехстроя. 
+                        Наши курьеры знают самые быстрые маршруты.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Speed -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 bg-brand-50 w-12 h-12 rounded-full flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6 text-brand-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">Среднее время 45 минут</h4>
+                                <p class="text-sm text-stone-500 mt-1">
+                                    Уже через полчаса после заказа вы наслаждаетесь едой.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Packaging -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 bg-brand-50 w-12 h-12 rounded-full flex items-center justify-center">
+                                <i data-lucide="package-check" class="w-6 h-6 text-brand-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">Термоупаковка</h4>
+                                <p class="text-sm text-stone-500 mt-1">
+                                    Используем термосумки и фирменные контейнеры. Еда приедет горячей, как с плиты.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Guarantee -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 bg-brand-50 w-12 h-12 rounded-full flex items-center justify-center">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-brand-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">Гарантия времени</h4>
+                                <p class="text-sm text-stone-500 mt-1">
+                                    Если опоздаем больше чем на 45 минут — дарим скидку на следующий заказ.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Free Delivery -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 bg-brand-50 w-12 h-12 rounded-full flex items-center justify-center">
+                                <i data-lucide="wallet" class="w-6 h-6 text-brand-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">Выгодные условия</h4>
+                                <p class="text-sm text-stone-500 mt-1">
+                                    Бесплатная доставка при заказе от <span id="delivery-min-free" class="font-bold">...</span>₽.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <a href="#menu" class="inline-flex items-center gap-2 bg-stone-900 text-white px-8 py-4 rounded-xl font-bold hover:bg-brand-600 transition-colors shadow-lg hover:shadow-brand-500/30">
+                            Заказать с доставкой за 45 мин <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Visual Content -->
+                <div class="lg:w-1/2 w-full">
+                    <div class="relative">
+                         <div class="absolute -inset-4 bg-brand-100 rounded-[2rem] transform rotate-3 z-0"></div>
+                         <img src="https://picsum.photos/seed/delivery_haza_new/800/600" alt="Доставка Хазария" class="relative z-10 w-full h-auto rounded-2xl shadow-2xl object-cover transform -rotate-2 hover:rotate-0 transition-transform duration-500 border-4 border-white"/>
+                         
+                         <!-- Floating Badge -->
+                         <div class="absolute bottom-8 -left-6 z-20 bg-white p-4 rounded-xl shadow-xl flex items-center gap-3 border border-stone-100 animate-bounce" style="animation-duration: 3s;">
+                             <div class="bg-green-100 p-2 rounded-full">
+                                 <i data-lucide="map-pin" class="w-6 h-6 text-green-600"></i>
+                             </div>
+                             <div>
+                                 <p class="text-xs text-stone-500 font-bold uppercase">Зона доставки</p>
+                                 <p class="font-bold text-stone-900">Весь Саранск</p>
+                             </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW REVIEWS SECTION -->
+    <section id="reviews" class="py-24 bg-stone-50">
+        <div class="container mx-auto px-4">
+            <!-- Header with Rating -->
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-stone-900 mb-6">Отзывы наших клиентов</h2>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-2 mb-6">
+                    <div class="flex text-amber-500">
+                        <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                        <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                        <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                        <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                        <i data-lucide="star" class="w-6 h-6 fill-current"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-bold text-stone-900">4.9 из 5</span>
+                        <span class="text-stone-500">(более 200 отзывов)</span>
+                    </div>
+                </div>
+                <p class="text-stone-500 text-lg max-w-2xl mx-auto">
+                    Нас уже выбрали тысячи жителей Саранска. Мы ценим доверие и публикуем честные мнения наших гостей.
+                </p>
+            </div>
+    
+            <!-- Reviews Grid -->
+            <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <!-- Review 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 flex flex-col hover:shadow-lg transition-shadow duration-300">
+                     <div class="flex text-amber-500 mb-4">
+                       <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                       <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                       <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                       <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                       <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                     </div>
+                     <p class="text-stone-600 mb-6 flex-1 italic leading-relaxed">«Заказываем в „Хазарии“ каждую неделю. Порции огромные, как дома, и цены радуют. Наконец-то доставка, где можно наесться от души!»</p>
+                     <div class="flex items-center gap-4 mt-auto pt-4 border-t border-stone-50">
+                        <div class="w-12 h-12 bg-brand-100 rounded-full flex items-center justify-center text-brand-700 font-bold text-xl">А</div>
+                        <div>
+                           <h4 class="font-bold text-stone-900">Анна</h4>
+                           <p class="text-xs text-stone-500">34 года, постоянный клиент</p>
+                        </div>
+                     </div>
+                </div>
+    
+                <!-- Review 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 flex flex-col hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex text-amber-500 mb-4">
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-stone-600 mb-6 flex-1 italic leading-relaxed">«Всегда привозят очень быстро, еда приходит горячая, даже если мы на другом конце города. Как будто только что из своей кухни поели!»</p>
+                    <div class="flex items-center gap-4 mt-auto pt-4 border-t border-stone-50">
+                       <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-bold text-xl">В</div>
+                       <div>
+                          <h4 class="font-bold text-stone-900">Владислав Макаров</h4>
+                          <p class="text-xs text-stone-500">Светотехстрой</p>
+                       </div>
+                    </div>
+               </div>
+    
+                <!-- Review 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 flex flex-col hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex text-amber-500 mb-4">
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                      <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-stone-600 mb-6 flex-1 italic leading-relaxed">«Обожаю их шашлык и выпечку! Начинки столько, что кусок с трудом поднимаешь – особенно мяса много. 10 из 10, лучшая доставка в городе.»</p>
+                    <div class="flex items-center gap-4 mt-auto pt-4 border-t border-stone-50">
+                       <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-700 font-bold text-xl">М</div>
+                       <div>
+                          <h4 class="font-bold text-stone-900">Максим Игорёхин</h4>
+                          <p class="text-xs text-stone-500">Любитель мяса</p>
+                       </div>
+                    </div>
+               </div>
+            </div>
+
+            <!-- Leave Review Button -->
+            <div class="flex justify-center mb-12">
+                <button id="open-review-modal-btn" class="inline-flex items-center gap-2 border-2 border-brand-600 text-brand-600 px-8 py-3 rounded-full font-bold hover:bg-brand-50 transition-colors">
+                    <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                    Оставить отзыв
+                </button>
+            </div>
+    
+            <!-- Trust badges & CTA -->
+            <div class="text-center">
+               <div class="inline-flex items-center gap-8 mb-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                   <!-- Placeholder text for aggregators as logos aren't available -->
+                   <span class="font-bold text-stone-400">Яндекс Еда</span>
+                   <span class="font-bold text-stone-400">Delivery Club</span>
+                   <span class="font-bold text-stone-400">2ГИС</span>
+               </div>
+               <div>
+                    <a href="#menu" class="inline-flex items-center gap-2 bg-brand-600 text-white px-10 py-4 rounded-full font-bold hover:bg-brand-700 transition-all transform hover:scale-105 shadow-xl shadow-brand-500/20">
+                        Попробуйте наши блюда <i data-lucide="heart" class="w-5 h-5 fill-white/20"></i>
+                    </a>
+               </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROMOTIONS SECTION -->
+    <section id="promotions" class="relative py-24 overflow-hidden">
+        <!-- Background -->
+        <div class="absolute inset-0 bg-stone-900">
+            <img src="https://picsum.photos/seed/promo_bg/1920/1080" alt="Акции" class="w-full h-full object-cover opacity-30" />
+            <div class="absolute inset-0 bg-gradient-to-br from-stone-900/90 to-brand-900/40"></div>
+        </div>
+
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold text-white mb-6">Акции и подарки для вас</h2>
+                <p class="text-stone-200 text-lg max-w-2xl mx-auto">
+                    Дарим вкусные бонусы любимым гостям. Заказывайте выгодно уже сегодня!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Promo 1 -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 hover:bg-white/15 transition-all duration-300 flex flex-col items-center text-center group">
+                    <div class="w-16 h-16 bg-brand-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mb-6 group-hover:scale-110 transition-transform">
+                        %
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Скидка 15%</h3>
+                    <p class="text-brand-300 font-bold uppercase text-sm mb-4 tracking-wider">На первый заказ</p>
+                    <p class="text-stone-300 mb-8 leading-relaxed">
+                        Попробуйте нашу кухню с приятной скидкой! Используйте промокод <span class="text-white font-mono bg-stone-800 px-2 py-1 rounded">WELCOME</span> при оформлении заказа.
+                    </p>
+                    <a href="#menu" class="mt-auto inline-flex items-center gap-2 text-white font-bold hover:text-brand-400 transition-colors">
+                        Выбрать блюда <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Promo 2 -->
+                <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-8 shadow-2xl transform md:-translate-y-4 border border-brand-500/50 flex flex-col items-center text-center relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
+                    
+                    <div class="w-16 h-16 bg-white text-brand-600 rounded-full flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                        <i data-lucide="gift" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">1 литр морса</h3>
+                    <p class="text-brand-100 font-bold uppercase text-sm mb-4 tracking-wider">В подарок</p>
+                    <p class="text-white/90 mb-8 leading-relaxed">
+                        При заказе от 1500₽ дарим литр домашнего ягодного морса. Освежающий, натуральный, полезный!
+                    </p>
+                    <a href="#menu" class="mt-auto bg-white text-brand-600 px-6 py-3 rounded-full font-bold hover:bg-brand-50 transition-colors shadow-lg">
+                        Хочу подарок
+                    </a>
+                </div>
+
+                <!-- Promo 3 -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 hover:bg-white/15 transition-all duration-300 flex flex-col items-center text-center group">
+                    <div class="w-16 h-16 bg-brand-600 text-white rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="award" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Каждый 5-й заказ</h3>
+                    <p class="text-brand-300 font-bold uppercase text-sm mb-4 tracking-wider">За полцены</p>
+                    <p class="text-stone-300 mb-8 leading-relaxed">
+                        Мы ценим дружбу! Автоматическая скидка 50% на каждый пятый заказ для зарегистрированных гостей.
+                    </p>
+                    <a href="#menu" class="mt-auto inline-flex items-center gap-2 text-white font-bold hover:text-brand-400 transition-colors">
+                        Стать другом <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUBSCRIBE & FINAL CTA SECTION -->
+    <section id="subscribe" class="py-20 bg-white border-t border-stone-100">
+        <div class="container mx-auto px-4">
+            <div class="bg-brand-50 rounded-3xl p-8 md:p-12 shadow-xl border border-brand-100 flex flex-col lg:flex-row gap-12 items-center relative overflow-hidden">
+                <!-- Decor elements -->
+                <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-brand-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+                <div class="absolute bottom-0 left-0 -mb-16 -ml-16 w-64 h-64 bg-orange-100 rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+
+                <!-- Left: Newsletter -->
+                <div class="lg:w-1/2 relative z-10">
+                     <h2 class="text-3xl font-serif font-bold text-stone-900 mb-4">
+                        Скидка 10% за подписку
+                     </h2>
+                     <p class="text-stone-600 mb-8 leading-relaxed">
+                        Оставьте свой email — пришлем промокод на скидку, а потом будем радовать только вкусными новостями и секретными акциями (не чаще раза в неделю).
+                     </p>
+                     
+                     <form id="subscribe-form" class="flex flex-col sm:flex-row gap-3 mb-8">
+                        <input type="email" required placeholder="Ваш e-mail" class="flex-1 px-5 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white shadow-sm" />
+                        <button type="submit" class="bg-stone-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-stone-800 transition-colors shadow-lg">
+                            Подписаться
+                        </button>
+                     </form>
+                     <div id="subscribe-success" class="hidden text-green-700 font-bold mb-8 bg-green-100 p-4 rounded-xl border border-green-200 animate-in fade-in zoom-in duration-300">
+                        <i data-lucide="check-circle" class="w-5 h-5 inline mr-2"></i> Спасибо! Промокод отправлен на почту.
+                     </div>
+
+                     <div>
+                        <p class="text-sm font-bold text-stone-500 uppercase tracking-wider mb-4">Или подпишитесь в соцсетях:</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm hover:shadow-md hover:scale-110 transition-all border border-stone-100">
+                                <i data-lucide="facebook" class="w-6 h-6"></i>
+                            </a>
+                             <a href="#" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-sky-500 shadow-sm hover:shadow-md hover:scale-110 transition-all border border-stone-100">
+                                <i data-lucide="send" class="w-6 h-6"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-pink-600 shadow-sm hover:shadow-md hover:scale-110 transition-all border border-stone-100">
+                                <i data-lucide="instagram" class="w-6 h-6"></i>
+                            </a>
+                        </div>
+                        <p class="text-xs text-stone-400 mt-3">Разыгрываем ужины каждый месяц!</p>
+                     </div>
+                </div>
+
+                <!-- Right: Final CTA -->
+                <div class="lg:w-1/2 relative z-10 lg:pl-12 lg:border-l lg:border-brand-200">
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-6 leading-tight">
+                        Готовы вкусно поесть без хлопот?
+                    </h2>
+                    <p class="text-lg text-stone-600 mb-8">
+                        Закажите домашнюю еду в «Хазарии» прямо сейчас — привезем горячий заказ уже через 45 минут!
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                        <a href="#menu" class="px-10 py-5 bg-brand-600 text-white text-lg font-bold rounded-full hover:bg-brand-700 transition-all transform hover:scale-105 shadow-xl shadow-brand-500/30 flex justify-center items-center gap-2 w-full sm:w-auto">
+                            Заказать на сайте <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="flex items-center gap-6 text-stone-500 text-sm font-medium">
+                        <div class="flex items-center gap-2">
+                             <i data-lucide="credit-card" class="w-5 h-5 text-stone-400"></i>
+                             <span>Оплата картой</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                             <i data-lucide="banknote" class="w-5 h-5 text-stone-400"></i>
+                             <span>Наличными курьеру</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contacts" class="bg-stone-900 text-stone-300 py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <h3 class="text-2xl font-serif font-bold text-white mb-6 flex items-center gap-2">
+                        <i data-lucide="flame" class="text-brand-600"></i> ХАЗАРИЯ
+                    </h3>
+                    <p class="text-stone-400 mb-6">
+                        Лучший ресторан с доставкой в Саранске. Вкус, качество и традиции.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-sm">Навигация</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#menu" class="hover:text-brand-500 transition-colors">Меню</a></li>
+                        <li><a href="about.html" class="hover:text-brand-500 transition-colors">О нас</a></li>
+                        <li><a href="#delivery" class="hover:text-brand-500 transition-colors">Доставка</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-sm">Контакты</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-brand-600 shrink-0 mt-0.5"></i>
+                            <span id="footer-address">...</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-brand-600 shrink-0"></i>
+                            <a href="#" id="footer-phone" class="hover:text-white">...</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="clock" class="w-5 h-5 text-brand-600 shrink-0"></i>
+                            <span id="footer-hours">...</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6 uppercase tracking-wider text-sm">Мы в соцсетях</h4>
+                    <div class="flex gap-4">
+                         <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-brand-600 transition-colors cursor-pointer">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                         </div>
+                         <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-brand-600 transition-colors cursor-pointer">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-sm text-stone-500 flex flex-col md:flex-row justify-between items-center gap-4">
+                <span>&copy; 2025 Ресторан "Хазария". Все права защищены.</span>
+                <span class="flex items-center gap-4 opacity-50">
+                    <a href="manage.html" class="hover:text-white transition-colors flex items-center gap-1">
+                        <i data-lucide="settings" class="w-4 h-4"></i> Управление
+                    </a>
+                    <i data-lucide="credit-card" class="w-6 h-6"></i>
+                    <i data-lucide="banknote" class="w-6 h-6"></i>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- REVIEW MODAL -->
+    <div id="review-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" id="review-backdrop"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative transform transition-all animate-in zoom-in-95 duration-200">
+                <button id="review-close" class="absolute top-4 right-4 text-stone-400 hover:text-stone-800">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+                
+                <h2 class="text-2xl font-bold font-serif text-stone-900 mb-6 text-center">Оставить отзыв</h2>
+                
+                <form id="review-form" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2">Ваша оценка</label>
+                        <div class="flex gap-2 justify-center" id="review-stars">
+                            <button type="button" class="star-btn transition-transform hover:scale-110" data-value="1"><i data-lucide="star" class="w-8 h-8 text-stone-300"></i></button>
+                            <button type="button" class="star-btn transition-transform hover:scale-110" data-value="2"><i data-lucide="star" class="w-8 h-8 text-stone-300"></i></button>
+                            <button type="button" class="star-btn transition-transform hover:scale-110" data-value="3"><i data-lucide="star" class="w-8 h-8 text-stone-300"></i></button>
+                            <button type="button" class="star-btn transition-transform hover:scale-110" data-value="4"><i data-lucide="star" class="w-8 h-8 text-stone-300"></i></button>
+                            <button type="button" class="star-btn transition-transform hover:scale-110" data-value="5"><i data-lucide="star" class="w-8 h-8 text-stone-300"></i></button>
+                        </div>
+                        <input type="hidden" id="review-rating" name="rating" required>
+                    </div>
+
+                    <div>
+                        <label for="review-name" class="block text-sm font-bold text-stone-700 mb-2">Ваше имя</label>
+                        <input type="text" id="review-name" required placeholder="Представьтесь, пожалуйста" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-stone-50">
+                    </div>
+
+                    <div>
+                        <label for="review-text" class="block text-sm font-bold text-stone-700 mb-2">Ваш отзыв</label>
+                        <textarea id="review-text" required rows="4" placeholder="Что вам понравилось больше всего?" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:ring-2 focus:ring-brand-500 focus:outline-none bg-stone-50 resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="review-submit-btn" class="w-full bg-brand-600 text-white font-bold py-3.5 rounded-xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-500/20">
+                        Отправить отзыв
+                    </button>
+                </form>
+
+                <div id="review-success" class="hidden text-center py-8">
+                    <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="check" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-2">Спасибо за отзыв!</h3>
+                    <p class="text-stone-600">Ваше мнение очень важно для нас.</p>
+                </div>
+             </div>
+        </div>
+    </div>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" id="cart-backdrop"></div>
+        <div class="absolute right-0 top-0 w-full max-w-md bg-white h-full shadow-2xl flex flex-col transform transition-transform duration-300">
+            <div class="p-6 border-b border-stone-100 flex justify-between items-center bg-stone-50">
+                <h2 class="text-xl font-bold font-serif flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="text-brand-600"></i>
+                    Корзина
+                </h2>
+                <button id="cart-close" class="text-stone-400 hover:text-stone-800">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Filled via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="cart-empty" class="hidden h-full flex flex-col items-center justify-center text-stone-400">
+                <i data-lucide="shopping-bag" class="w-16 h-16 mb-4 opacity-20"></i>
+                <p>Корзина пуста</p>
+                <button id="cart-to-menu" class="mt-4 text-brand-600 font-medium hover:underline">
+                    Перейти к меню
+                </button>
+            </div>
+
+            <!-- Cart Footer -->
+            <div id="cart-footer" class="p-6 border-t border-stone-100 bg-stone-50">
+                <!-- NEW SUMMARY CONTAINER -->
+                <div id="cart-summary" class="mb-4 border-b border-stone-200 pb-4 space-y-2"></div>
+
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-stone-500">Итого:</span>
+                    <span class="text-2xl font-bold text-stone-900" id="cart-total">0 ₽</span>
+                </div>
+
+                <!-- Order Form -->
+                <form id="order-form" class="space-y-4">
+                    <input required type="text" id="order-name" placeholder="Ваше имя" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                    <input required type="tel" id="order-phone" placeholder="Телефон" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                    <input required type="text" id="order-address" placeholder="Адрес доставки" class="w-full px-4 py-2 rounded-lg border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none"/>
+                    <button type="submit" id="order-submit-btn" class="w-full bg-brand-600 text-white font-bold py-3 rounded-lg hover:bg-brand-700 transition-colors flex justify-center items-center gap-2">
+                        Оформить заказ <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+                
+                <!-- Success Message -->
+                <div id="order-success" class="hidden bg-green-100 border border-green-200 text-green-800 p-4 rounded-lg text-center">
+                    <p class="font-bold">Заказ принят!</p>
+                    <p class="text-sm">Менеджер свяжется с вами в течение 5 минут.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI CHAT FLOATING BUTTON -->
+    <button id="ai-toggle-btn" class="fixed bottom-6 right-6 z-40 bg-brand-600 text-white p-4 rounded-full shadow-lg hover:bg-brand-700 transition-all transform hover:scale-105 flex items-center gap-2 group">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap">Помощник</span>
+    </button>
+
+    <!-- AI CHAT WINDOW -->
+    <div id="ai-chat-window" class="fixed bottom-6 right-6 z-50 w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-stone-200 flex flex-col h-[500px] overflow-hidden hidden animate-in slide-in-from-bottom-10 fade-in duration-300">
+        <div class="bg-brand-600 p-4 flex justify-between items-center text-white">
+            <div class="flex items-center gap-2">
+                <div class="bg-white/20 p-2 rounded-full"><i data-lucide="bot" class="w-5 h-5"></i></div>
+                <div>
+                    <h3 class="font-bold text-sm">Помощник Хазарии</h3>
+                    <p class="text-xs text-brand-100">Онлайн</p>
+                </div>
+            </div>
+            <button id="ai-close-btn" class="text-white/80 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 bg-stone-50 space-y-4">
+            <!-- Messages injected here -->
+            <div class="flex justify-start">
+                <div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm bg-white border border-stone-200 text-stone-800 rounded-bl-none shadow-sm">
+                    Здравствуйте! Я ваш виртуальный официант. Помочь с выбором блюд или рассказать о доставке?
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-white border-t border-stone-200">
+            <div class="flex items-center gap-2">
+                <input type="text" id="chat-input" placeholder="Посоветуй шашлык..." class="flex-1 bg-stone-100 border-none rounded-full px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm"/>
+                <button id="chat-send-btn" class="bg-brand-600 text-white p-2 rounded-full hover:bg-brand-700 transition-colors">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+  </body>
+</html>
